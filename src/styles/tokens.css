@@ -52,7 +52,7 @@
   --motion-spin: 1.1s;
   --motion-slow: 4s;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ticker-speed: 22s;
+  --ticker-pace: 40; /* px per second: a calm reading speed */
 
   /* Twist */
   --wash-1: oklch(0.80 0.14 70 / 0.45);

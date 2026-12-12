@@ -113,7 +113,7 @@ button { font: inherit; color: inherit; }
   font-size: var(--text-base);
   mask-image: linear-gradient(90deg, transparent, var(--foreground) 8%, var(--foreground) 92%, transparent);
 }
-.ticker-track { display: inline-flex; gap: var(--space-12); animation: roll var(--ticker-speed) linear infinite; }
+.ticker-track { display: inline-flex; gap: var(--space-12); animation: roll var(--ticker-duration, 60s) linear infinite; }
 @keyframes roll { to { transform: translateX(calc(-50% - var(--space-6))); } }
 .ticker-empty { margin: 0; color: var(--muted-foreground); text-align: center; }
 
