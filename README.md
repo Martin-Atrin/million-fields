@@ -35,7 +35,7 @@ into learning:
 | Provider | What we use | What it does in Million Fields |
 |---|---|---|
 | **xAI · Grok** | `grok-4.7` (Chat Completions, JSON mode) | Writes every show: a natural two-host dialogue per story, per level and per language. Facts first, then human reactions; native spoken Thai with correct male/female particles. |
-| **Exa** | `/search` with domain allow-lists and date window · `/findSimilar` | Finds fresh news for each city × topic × geo tier from **46 vetted sources** (local Chiang Mai media, Thai national press, regional and world outlets). `findSimilar` enriches each story with other outlets' coverage, so the hosts can give background, numbers and other views. |
+| **Exa** | `/search` with domain allow-lists and date window · `/findSimilar` | Finds fresh news for each city × topic × geo tier from **259 vetted sources** (local Chiang Mai media, Thai national press, regional and world outlets). `findSimilar` enriches each story with other outlets' coverage, so the hosts can give background, numbers and other views. |
 | **ElevenLabs** | Text to Dialogue, model `eleven_v4`, `language_code` `th` / `en`, audio tags | Voices the two hosts (Jess and Chris) as one natural conversation, with laughs, pauses and interruptions. `eleven_v4` is the model that speaks Thai. |
 | **Convex** | Database, file storage, scheduler, crons, reactive queries, internal functions | The whole backend. Stores stories, scripts and the MP3s. Crons ingest news 4× a day. The scheduler staggers production. A reactive query **is the radio**: it routes each listener to a station and a shared clock position. |
 | **Cloudflare** | Pages | Hosts the static web app at the edge. |
@@ -47,7 +47,7 @@ into learning:
 ```
  Exa search ──▶ Convex: stories ──▶ Exa findSimilar (enrich)
   (cron 4×/day,   city × topic × tier          │
-   46 sources)                                  ▼
+  259 sources)                                 ▼
                                    Grok 4.7: two-host script
                                    (level × language)
                                                 │
