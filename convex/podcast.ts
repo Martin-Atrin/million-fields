@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { internalAction, internalMutation, internalQuery, mutation } from "./_generated/server";
+import { internalAction, internalMutation, internalQuery } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { city, language, level, topic } from "./schema";
@@ -68,7 +68,7 @@ export const saveRelated = internalMutation({
 const settings = { city, language, level, topics: v.array(topic) };
 
 /** Ask for the next episode of a channel (shared by all its listeners). */
-export const requestEpisode = mutation({
+export const requestEpisode = internalMutation({
   args: settings,
   handler: async (ctx, args) => {
     const channel = await ctx.db

@@ -47,7 +47,6 @@ export function useRadio() {
   const playlist = useQuery(api.radio.station, settings);
   const headlines = useQuery(api.radio.headlines, { city: settings.city, topics: settings.topics });
   const saveProfile = useMutation(api.radio.saveProfile);
-  const request = useMutation(api.podcast.requestEpisode);
 
   const items = (playlist?.items ?? []) as Item[];
   const itemsRef = useRef<Item[]>(items);
@@ -83,11 +82,8 @@ export function useRadio() {
     return () => clearTimeout(timer);
   }, [playlist]);
 
-  const remaining = current ? items.length - items.findIndex((i) => i.id === current.id) - 1 : items.length;
-  useEffect(() => {
-    if (status !== "idle" && playlist && playlist.pending === 0 && remaining < 1)
-      void request(settings).catch(() => {});
-  }, [status, playlist?.pending, remaining, settings, request, playlist]);
+  // No on-demand generation from the client: stations loop what the
+  // Convex fill job produced (budget D-1). The radio never runs dry.
 
   const start = useCallback((item: Item, offset = 0) => {
     const el = audioRef.current;
@@ -139,13 +135,12 @@ export function useRadio() {
       return;
     }
     if (!items.length) {
-      if (!headlines?.length && !playlist?.pending) return setNotice(t.noNews);
-      void request(settings).catch(() => {});
+      if (playlist && !playlist.items.length) return setNotice(t.noNews);
       return setStatus("waiting");
     }
     const { index, offset } = livePosition(items);
     start(items[index], offset);
-  }, [status, current, items, headlines, playlist, request, settings, start, t]);
+  }, [status, current, items, playlist, start, t]);
 
   /** Rolling text: the current episode's stories, or the latest headlines. */
   const ticker = useMemo(() => {

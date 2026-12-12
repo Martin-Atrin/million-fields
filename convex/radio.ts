@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { city, language, level, topic } from "./schema";
@@ -103,7 +103,7 @@ const MAX_NEW_CLIPS_PER_CHANNEL_PER_DAY = 6;
  * Ask for more audio for a channel. Clips are made on demand and shared by
  * every listener with the same city, language and level (D-1 budget).
  */
-export const request = mutation({
+export const request = internalMutation({
   args: settings,
   handler: async (ctx, args) => {
     const channel = await ctx.db
