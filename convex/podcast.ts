@@ -302,7 +302,7 @@ export const warm = internalMutation({
 export const fill = internalMutation({
   args: {
     plan: v.array(
-      v.object({ city, language, level, episodes: v.number(), stories: v.optional(v.number()) }),
+      v.object({ city, language, level, episodes: v.number(), stories: v.optional(v.number()), topic: v.optional(topic) }),
     ),
     staggerMs: v.optional(v.number()),
     // Remake mode: count (and avoid stories of) only episodes made at or after
@@ -316,13 +316,19 @@ export const fill = internalMutation({
         .query("episodes")
         .withIndex("by_channel", (q) => q.eq("city", ch.city).eq("language", ch.language).eq("level", ch.level))
         .collect();
-      const live = rows.filter((e) => e.status !== "failed" && e.createdAt >= since);
-      const used = new Set(live.flatMap((e) => e.storyIds));
+      // Segment mode (ch.topic): count only single-topic segments of that topic.
+      const live = rows.filter(
+        (e) =>
+          e.status !== "failed" &&
+          e.createdAt >= since &&
+          (!ch.topic || (e.topics.length === 1 && e.topics[0] === ch.topic)),
+      );
+      const used = new Set(rows.filter((e) => e.status !== "failed").flatMap((e) => e.storyIds));
       for (let n = live.length; n < ch.episodes; n++) {
         const want = ch.stories ?? STORIES_PER_EPISODE;
         const picked: Doc<"stories">[] = [];
         for (const tier of ["area", "country", "region", "world"] as const) {
-          for (const t of ["ai", "agriculture", "science"] as const) {
+          for (const t of ch.topic ? [ch.topic] : (["ai", "agriculture", "science"] as const)) {
             if (picked.length >= want) break;
             const s = (
               await ctx.db
@@ -334,13 +340,22 @@ export const fill = internalMutation({
             if (s) picked.push(s);
           }
         }
+        if (!picked.length && ch.topic) {
+          // Few stories for this topic: reuse the newest one rather than skip.
+          const any = await ctx.db
+            .query("stories")
+            .withIndex("by_feed", (q) => q.eq("city", ch.city).eq("topic", ch.topic!))
+            .order("desc")
+            .first();
+          if (any) picked.push(any);
+        }
         if (!picked.length) break;
         picked.forEach((p) => used.add(p._id));
         const episodeId = await ctx.db.insert("episodes", {
           city: ch.city,
           language: ch.language,
           level: ch.level,
-          topics: ["ai", "agriculture", "science"],
+          topics: [...new Set(picked.map((s) => s.topic))],
           storyIds: picked.map((s) => s._id),
           headlines: picked.map((s) => ({ title: s.title, source: s.source, tier: s.tier })),
           status: "enriching",

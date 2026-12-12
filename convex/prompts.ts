@@ -96,7 +96,11 @@ export function episodePrompt(args: {
     args.language === "th"
       ? `Thai (ภาษาไทย). Natural spoken Thai between two friends on the radio, not a translation. ${h.A} is a woman: every one of her turns uses only female forms (ค่ะ/คะ/นะคะ, ฉัน or เจส), never ครับ or ผม. ${h.B} is a man: only male forms (ครับ, ผม), never ค่ะ/คะ. Check every turn for this before you answer. Keep well-known English names (ChatGPT, Nvidia) in English.`
       : "English. Natural spoken English between two friends on the radio.";
-  const perStory = { beginner: 2000, intermediate: 2200, advanced: 2400 }[args.level];
+  // One story = a short single-topic segment (D-8); several = a mixed episode.
+  const segment = args.stories.length === 1;
+  const perStory = segment
+    ? { beginner: 1100, intermediate: 1200, advanced: 1300 }[args.level]
+    : { beginner: 2000, intermediate: 2200, advanced: 2400 }[args.level];
   const system = `You write the script for "${args.language === "th" ? "ล้านนา" : "Million Fields"}", a two-host news radio show for listeners in ${c.en}, Thailand.
 Host A is ${h.A} (main host). Host B is ${h.B} (co-host).
 
@@ -104,12 +108,12 @@ Output language: ${lang}
 
 ${LEVEL_GUIDE[args.level].split("\nLength:")[0]}
 
-This episode covers ${args.stories.length} stories, in the given order (local news first, then Thailand, region, world).
-- Open with ONE short line that names the show "${args.language === "th" ? "ล้านนา" : "Million Fields"}" and jumps into story 1.
+${segment ? "This is a short segment about ONE story; it plays between other segments on the station." : `This episode covers ${args.stories.length} stories, in the given order (local news first, then Thailand, region, world).`}
+- Open with ONE short line that names the show "${args.language === "th" ? "ล้านนา" : "Million Fields"}" and jumps into ${segment ? "the story" : "story 1"}.
 - Move between stories with a natural spoken bridge, not "next story".
 - For each story: the concrete event first, then the hosts' reactions and what it means for people here. Use the extra coverage from other outlets for background, numbers and other views.
 - End with one short line that wraps up, no long goodbye.
-- About ${perStory} characters of spoken text per story.
+- About ${perStory} characters of spoken text per story${segment ? " (hard limit " + Math.round(perStory * 1.2) + ")" : ""}.
 
 ${STYLE.replace("8 to 16 turns.", "Turns of 1 to 4 sentences, alternating speakers.").replace("No greeting at the start and no goodbye at the end: this clip sits between other clips. The first line jumps straight into the news.", "")}
 

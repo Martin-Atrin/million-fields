@@ -227,6 +227,16 @@ function fallbacks(c: Channel): Channel[] {
 export const station = query({
   args: settings,
   handler: async (ctx, args) => {
+    // Topic routing (D-8): pass 1 plays only audio whose topics are all chosen
+    // (single-topic segments, or mixed episodes when all their topics are
+    // chosen); pass 2 accepts any overlap; pass 3 anything, so Play never
+    // meets silence.
+    const passes = [
+      (e: Doc<"episodes">) => e.topics.every((t) => args.topics.includes(t)),
+      (e: Doc<"episodes">) => e.topics.some((t) => args.topics.includes(t)),
+      () => true,
+    ];
+    for (const [pass, ok] of passes.entries())
     for (const ch of fallbacks(args)) {
       const rows = await ctx.db
         .query("episodes")
@@ -234,9 +244,8 @@ export const station = query({
           q.eq("city", ch.city).eq("language", ch.language).eq("level", ch.level).eq("status", "ready"),
         )
         .order("asc")
-        .take(24);
-      const matching = rows.filter((e) => e.topics.some((t) => args.topics.includes(t)));
-      const list = matching.length ? matching : rows;
+        .take(48);
+      const list = rows.filter(ok);
       if (!list.length) continue;
       const items = await Promise.all(
         list.map(async (e) => ({
@@ -252,7 +261,7 @@ export const station = query({
       return {
         epoch: STATION_EPOCH,
         routed: ch, // the station actually playing (may differ from the request)
-        exact: ch.city === args.city && ch.level === args.level,
+        exact: pass === 0 && ch.city === args.city && ch.level === args.level,
         items: items.filter((i) => i.url && i.durationSec > 0),
         pending: 0,
       };
