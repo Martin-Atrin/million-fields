@@ -8,6 +8,7 @@ or English, at your level.
 Live: **https://million-fields.pages.dev**
 
 > "Lanna" (ล้านนา), the old kingdom of Chiang Mai, means *a million rice fields*.
+> Our goal is a million fields of interest: one for every listener.
 
 ---
 
@@ -105,11 +106,14 @@ npx wrangler pages deploy dist --project-name million-fields
 
 - **Now (hackathon):** Chiang Mai and Bangkok · Thai and English · 3 levels · AI, agriculture, science · shared-clock radio.
 - **Next:**
+  - **A million fields of interest:** from 3 topics to any topic a listener cares about.
+  - **Interactive mode:** a short quiz after a story; earn stars to move up a level.
+  - **Reading mode:** the hosts at lower volume over lo-fi music, for reading, working or studying.
+  - **More cities and areas:** your station from your location (geolocation), more Thai provinces, then other countries.
+  - **A much larger vetted source list** per city, topic and geo tier.
   - Continuous production: each news ingest also makes new segments.
-  - Lock-screen and car controls (Media Session, CarPlay / Android Auto).
-  - Offline download for the train.
-  - "Words you heard": a short vocabulary card after each segment.
+  - Lock-screen and car controls (Media Session, CarPlay / Android Auto); offline download for the train.
 - **Later:**
-  - Your city from your location; more provinces.
+  - "Words you heard": a short vocabulary card after each segment.
   - Two topics of your own.
   - Bilingual mode: the same story in Thai, then in English.
