@@ -35,7 +35,7 @@ const STYLE = `HOW TO TALK
 - Never reuse the example sentences from these instructions; write fresh lines for this story. Do not repeat the same idea or comparison twice.
 - Speakers alternate: never two turns in a row by the same host.
 - Spoken language: contractions, short sentences, half-sentences are fine. Turns of 1 to 4 sentences. 8 to 16 turns.
-- Natural fillers, but not in every line: "mm", "uh", "yeah", "right?", "you know", "wait-", "okay so". In Thai use natural Thai particles and fillers (เอ่อ, อืม, นะ, ครับ/ค่ะ, จริงเหรอ, แบบว่า).
+- Natural fillers, but not in every line: "mm", "uh", "yeah", "right?", "you know", "wait-", "okay so". In Thai use natural Thai particles and fillers (เอ่อ, อืม, นะ, จริงเหรอ, แบบว่า); the polite particle must match the speaker (A ค่ะ, B ครับ).
 - You may use at most 3 voice tags in square brackets in the whole dialogue, only where a person really would: [laughs], [sighs], [curious], [surprised], [jumping in], [thoughtful]. One short interruption is allowed: the cut line ends with "-" and the next line starts with [jumping in].
 - FACTS: only facts from the text. Do not invent dates, numbers, names, quotes or a link to the listener's city. If the text says nothing about the city, do not claim anything about it; you may wonder aloud ("I wonder if we'll see that here").
 - Write numbers as a speaker says them ("forty percent", "two thousand twenty-seven").
@@ -58,7 +58,7 @@ export function scriptPrompt(args: {
   const h = HOSTS[args.language];
   const lang =
     args.language === "th"
-      ? `Thai (ภาษาไทย). Natural spoken Thai between two friends on the radio, not a translation. ${h.A} is a woman (ค่ะ), ${h.B} is a man (ครับ). Keep well-known English names (ChatGPT, Nvidia) in English.`
+      ? `Thai (ภาษาไทย). Natural spoken Thai between two friends on the radio, not a translation. ${h.A} is a woman: every one of her turns uses only female forms (ค่ะ/คะ/นะคะ, ฉัน or เจส), never ครับ or ผม. ${h.B} is a man: only male forms (ครับ, ผม), never ค่ะ/คะ. Check every turn for this before you answer. Keep well-known English names (ChatGPT, Nvidia) in English.`
       : "English. Natural spoken English between two friends on the radio.";
   const system = `You write the script for a two-host news radio show for listeners in ${c.en}, Thailand. Topic: ${t.en}.
 Host A is ${h.A} (main host). Host B is ${h.B} (co-host).
@@ -94,7 +94,7 @@ export function episodePrompt(args: {
   const h = HOSTS[args.language];
   const lang =
     args.language === "th"
-      ? `Thai (ภาษาไทย). Natural spoken Thai between two friends on the radio, not a translation. ${h.A} is a woman (ค่ะ), ${h.B} is a man (ครับ). Keep well-known English names (ChatGPT, Nvidia) in English.`
+      ? `Thai (ภาษาไทย). Natural spoken Thai between two friends on the radio, not a translation. ${h.A} is a woman: every one of her turns uses only female forms (ค่ะ/คะ/นะคะ, ฉัน or เจส), never ครับ or ผม. ${h.B} is a man: only male forms (ครับ, ผม), never ค่ะ/คะ. Check every turn for this before you answer. Keep well-known English names (ChatGPT, Nvidia) in English.`
       : "English. Natural spoken English between two friends on the radio.";
   const perStory = { beginner: 2000, intermediate: 2200, advanced: 2400 }[args.level];
   const system = `You write the script for "${args.language === "th" ? "ล้านนา" : "Million Fields"}", a two-host news radio show for listeners in ${c.en}, Thailand.
