@@ -30,6 +30,8 @@
   --radius: 14px;
   --radius-lg: 24px;
   --control-height: 48px;
+  --qr-size: 240px;
+  --qr-frame: 12px;
   --radius-full: 999px;
   --orb-size: min(68vw, 288px);
   --modal-width: 460px;
@@ -73,6 +75,9 @@
   --surface-glass: #fffcecb3;
   --shadow-modal: 0 24px 64px #2836182e;
   --grain: 0.06;
+  /* Demo QR keeps paper + Ink in both themes, so it always scans. */
+  --demo-frame: #283618;
+  --demo-paper: #fefae0;
   --shadow-glow: 0 8px 32px #bc6c2533;
 }
 

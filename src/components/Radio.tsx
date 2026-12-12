@@ -2,6 +2,7 @@ import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { Settings2 } from "lucide-react";
 import { useState } from "react";
 import { useRadio } from "../lib/useRadio";
+import DemoQr from "./DemoQr";
 import PlayOrb from "./PlayOrb";
 import SettingsModal from "./Settings";
 import Ticker from "./Ticker";
@@ -52,6 +53,8 @@ function Radio() {
           </p>
         </div>
       </main>
+
+      <DemoQr heading={t.demoQr} />
 
       <audio {...r.audioProps} />
 

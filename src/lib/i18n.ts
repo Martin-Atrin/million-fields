@@ -23,6 +23,7 @@ type Strings = {
   save: string;
   topicsHint: string;
   tickerIdle: string;
+  demoQr: string;
   cities: Record<City, string>;
   levels: Record<Level, string>;
   topicNames: Record<Topic, string>;
@@ -53,6 +54,7 @@ export const STRINGS: Record<Language, Strings> = {
     save: "Save",
     topicsHint: "Choose one or more topics.",
     tickerIdle: "Tap the orb to tune in",
+    demoQr: "FOR DEMO PURPOSES",
     cities: { "chiang-mai": "Chiang Mai", bangkok: "Bangkok" },
     levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" },
     topicNames: { ai: "AI", agriculture: "Agriculture", science: "Science" },
@@ -81,6 +83,7 @@ export const STRINGS: Record<Language, Strings> = {
     save: "บันทึก",
     topicsHint: "เลือกอย่างน้อยหนึ่งหัวข้อ",
     tickerIdle: "แตะลูกบอลเพื่อเริ่มฟัง",
+    demoQr: "FOR DEMO PURPOSES",
     cities: { "chiang-mai": "เชียงใหม่", bangkok: "กรุงเทพฯ" },
     levels: { beginner: "เริ่มต้น", intermediate: "กลาง", advanced: "สูง" },
     topicNames: { ai: "AI", agriculture: "เกษตร", science: "วิทยาศาสตร์" },

@@ -130,6 +130,24 @@ button { font: inherit; color: inherit; }
 .status-line { margin: 0; min-height: var(--space-6); font-size: var(--text-sm); color: var(--muted-foreground); text-align: center; }
 .status-line[data-tone="error"] { color: var(--destructive); }
 
+/* Demo QR (wide screens only: on a phone it would cover the orb) */
+.demo-qr { display: none; }
+@media (min-width: 1100px) and (min-height: 640px) {
+  .demo-qr {
+    position: fixed; right: var(--space-8); bottom: var(--space-8); z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+    border: var(--qr-frame) solid var(--demo-frame); border-radius: var(--radius-lg);
+    background: var(--demo-paper); color: var(--demo-frame); overflow: hidden; box-shadow: var(--shadow-modal);
+  }
+}
+.demo-qr-head {
+  align-self: stretch; margin: 0; padding: var(--space-1) var(--space-4) var(--space-3);
+  background: var(--demo-frame); color: var(--demo-paper); text-align: center;
+  font-family: var(--font-mono); font-size: var(--text-sm); font-weight: var(--weight-bold); letter-spacing: 0.14em;
+}
+.demo-qr-code { display: block; width: var(--qr-size); height: var(--qr-size); margin: var(--space-3) var(--space-3) 0; }
+.demo-qr-url { margin: 0; padding: var(--space-1) var(--space-3) var(--space-3); font-family: var(--font-mono); font-size: var(--text-xs); }
+
 /* Settings modal (native <dialog>: focus stays inside, Escape is handled in JS) */
 .modal {
   width: min(calc(100% - var(--space-8)), var(--modal-width)); max-height: calc(100dvh - var(--space-8));
