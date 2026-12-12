@@ -171,3 +171,15 @@ export const generate = internalAction({
     }
   },
 });
+
+/** Smoke test for the voice: a very short sentence, returns the audio URL. */
+export const ttsSmoke = internalAction({
+  args: { text: v.string(), language: v.union(v.literal("en"), v.literal("th")) },
+  handler: async (ctx, { text, language }) => {
+    const ok = await ctx.runMutation(internal.produce.reserveChars, { chars: text.length });
+    if (!ok) throw new Error("budget");
+    const audio = await elevenTts(text, language);
+    const id = await ctx.storage.store(new Blob([audio], { type: "audio/mpeg" }));
+    return { bytes: audio.byteLength, seconds: Math.round((audio.byteLength * 8) / 64000), url: await ctx.storage.getUrl(id) };
+  },
+});
