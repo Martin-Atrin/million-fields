@@ -16,6 +16,12 @@ type Strings = {
   audioError: string;
   nowPlaying: string;
   upNext: (n: number) => string;
+  setupTitle: string;
+  setupBody: string;
+  start: string;
+  save: string;
+  topicsHint: string;
+  tickerIdle: string;
   cities: Record<City, string>;
   levels: Record<Level, string>;
   topicNames: Record<Topic, string>;
@@ -39,6 +45,12 @@ export const STRINGS: Record<Language, Strings> = {
     audioError: "This clip did not play. Skipping to the next one.",
     nowPlaying: "Now playing",
     upNext: (n) => (n === 1 ? "1 episode ready" : `${n} episodes ready`),
+    setupTitle: "Set up your radio",
+    setupBody: "Choose your language, city, level and topics. You can change them later with the settings button.",
+    start: "Start listening",
+    save: "Save",
+    topicsHint: "Choose one or more topics.",
+    tickerIdle: "Tap the orb to tune in",
     cities: { "chiang-mai": "Chiang Mai", bangkok: "Bangkok" },
     levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" },
     topicNames: { ai: "AI", agriculture: "Agriculture", science: "Science" },
@@ -60,6 +72,12 @@ export const STRINGS: Record<Language, Strings> = {
     audioError: "คลิปนี้เล่นไม่ได้ กำลังข้ามไปคลิปถัดไป",
     nowPlaying: "กำลังเล่น",
     upNext: (n) => `พร้อมแล้ว ${n} ตอน`,
+    setupTitle: "ตั้งค่าวิทยุของคุณ",
+    setupBody: "เลือกภาษา เมือง ระดับ และหัวข้อที่สนใจ เปลี่ยนได้ภายหลังที่ปุ่มตั้งค่า",
+    start: "เริ่มฟัง",
+    save: "บันทึก",
+    topicsHint: "เลือกอย่างน้อยหนึ่งหัวข้อ",
+    tickerIdle: "แตะลูกบอลเพื่อเริ่มฟัง",
     cities: { "chiang-mai": "เชียงใหม่", bangkok: "กรุงเทพฯ" },
     levels: { beginner: "เริ่มต้น", intermediate: "กลาง", advanced: "สูง" },
     topicNames: { ai: "AI", agriculture: "เกษตร", science: "วิทยาศาสตร์" },

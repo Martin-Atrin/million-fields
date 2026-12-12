@@ -24,8 +24,12 @@
 
   --radius: 14px;
   --radius-full: 999px;
-  --play-size: 168px;
-  --sheet-width: 360px;
+  --orb-size: min(68vw, 288px);
+  --modal-width: 460px;
+  --icon-sm: 18px;
+  --icon-md: 22px;
+  --icon-lg: 44px;
+  --content-width: 560px;
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Sukhumvit Set", "Thonburi", "Leelawadee UI", "Noto Sans Thai", "Noto Sans", sans-serif;
   --text-xs: 12px;
@@ -33,11 +37,19 @@
   --text-base: 16px;
   --text-lg: 18px;
   --text-xl: 22px;
+  --text-2xl: 26px;
   --text-3xl: 32px;
+  --leading: 1.5;
+  --leading-thai: 1.7;
   --weight-medium: 500;
+  --weight-semibold: 600;
   --weight-bold: 700;
 
   --motion-fast: 160ms;
+  --motion-medium: 280ms;
+  --motion-pulse: 1.8s;
+  --motion-wave: 2.6s;
+  --motion-spin: 1.1s;
   --motion-slow: 4s;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ticker-speed: 22s;
@@ -45,7 +57,12 @@
   /* Twist */
   --wash-1: oklch(0.80 0.14 70 / 0.45);
   --wash-2: oklch(0.72 0.10 190 / 0.30);
-  --edge-roughness: 3;
+  --orb-1: oklch(0.80 0.14 70);
+  --orb-2: oklch(0.72 0.10 190);
+  --orb-3: oklch(0.42 0.13 285);
+  --scrim: oklch(0.10 0.02 260 / 0.72);
+  --surface-glass: oklch(0.22 0.025 260 / 0.55);
+  --shadow-modal: 0 24px 64px oklch(0.05 0.02 260 / 0.6);
   --grain: 0.06;
   --shadow-glow: 0 0 80px oklch(0.80 0.14 70 / 0.35);
 }
