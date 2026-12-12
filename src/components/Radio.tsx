@@ -26,8 +26,11 @@ function Radio() {
       <div className="wash" aria-hidden="true" />
       <header className="topbar">
         <div className="brand">
-          <span className="brand-name">{t.brand}</span>
-          <span className="brand-tag">{t.tagline(t.cities[settings.city])}</span>
+          <span className="brand-mark" role="img" aria-label={t.brand} />
+          <div className="brand-text">
+            <span className="brand-name">{t.brand}</span>
+            <span className="brand-tag">{t.tagline(t.cities[settings.city])}</span>
+          </div>
         </div>
         <button type="button" className="icon-button" onClick={() => setOpen(true)} aria-label={t.settings}>
           <Settings2 className="icon" aria-hidden="true" />
