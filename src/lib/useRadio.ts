@@ -145,13 +145,16 @@ export function useRadio() {
 
   /** Rolling text: the current episode's stories, or the latest headlines. */
   const ticker = useMemo(() => {
+    // Episode titles are written by Grok in the station's language, so Thai
+    // listeners read Thai and English listeners read English.
     if (current) {
-      const stories = (current.stories ?? []).map((h) => `${t.tiers[h.tier]}: ${h.title}`).join("   •   ");
-      return `${t.nowPlaying} · ${current.headline}${stories ? `   •   ${stories}` : ""}`;
+      const rest = items.filter((i) => i.id !== current.id).map((i) => i.headline);
+      return [`${t.nowPlaying} · ${current.headline}`, ...rest].join("   •   ");
     }
+    if (items.length) return items.map((i) => i.headline).join("   •   ");
     if (headlines?.length) return headlines.map((h) => `${t.tiers[h.tier]}: ${h.title}`).join("   •   ");
     return null;
-  }, [current, headlines, t]);
+  }, [current, items, headlines, t]);
 
   let line: StatusLine = null;
   if (notice) line = { text: notice, tone: "error" };
