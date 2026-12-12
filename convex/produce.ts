@@ -67,7 +67,7 @@ export const reserveChars = internalMutation({
   },
 });
 
-type Turn = { speaker: "A" | "B"; text: string };
+export type Turn = { speaker: "A" | "B"; text: string };
 
 // Two hosts (D-6): A = Jessica (host), B = Chris (co-host). Same voices for Thai.
 const VOICE_A = "cgSgspJ2msm6clMCkdW9";
@@ -164,7 +164,7 @@ function stripId3(buf: Uint8Array): Uint8Array {
   return buf;
 }
 
-async function elevenDialogue(turns: Turn[], language: "en" | "th"): Promise<Uint8Array<ArrayBuffer>> {
+export async function elevenDialogue(turns: Turn[], language: "en" | "th"): Promise<Uint8Array<ArrayBuffer>> {
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key) throw new Error("ELEVENLABS_API_KEY is not set in the Convex env");
   const voiceA = process.env.ELEVENLABS_VOICE_A ?? VOICE_A;

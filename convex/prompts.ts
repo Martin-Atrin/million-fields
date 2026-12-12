@@ -81,3 +81,39 @@ Text:
 ${args.text}`;
   return { system, user };
 }
+
+/** One conversation that covers several enriched stories (an episode). */
+export function episodePrompt(args: {
+  city: City;
+  level: Level;
+  language: Language;
+  stories: string[]; // story blocks with facts + other outlets' coverage
+}): { system: string; user: string } {
+  const c = CITIES[args.city];
+  const h = HOSTS[args.language];
+  const lang =
+    args.language === "th"
+      ? `Thai (ภาษาไทย). Natural spoken Thai between two friends on the radio, not a translation. ${h.A} is a woman (ค่ะ), ${h.B} is a man (ครับ). Keep well-known English names (ChatGPT, Nvidia) in English.`
+      : "English. Natural spoken English between two friends on the radio.";
+  const perStory = { beginner: 2000, intermediate: 2200, advanced: 2400 }[args.level];
+  const system = `You write the script for a two-host morning news radio show for listeners in ${c.en}, Thailand.
+Host A is ${h.A} (main host). Host B is ${h.B} (co-host).
+
+Output language: ${lang}
+
+${LEVEL_GUIDE[args.level].split("\nLength:")[0]}
+
+This episode covers ${args.stories.length} stories, in the given order (local news first, then Thailand, region, world).
+- Open with ONE short line that names the show and jumps into story 1 ("Morning, it's Jess and Chris, and we start right here in ${c.en}...").
+- Move between stories with a natural spoken bridge, not "next story".
+- For each story: the concrete event first, then the hosts' reactions and what it means for people here. Use the extra coverage from other outlets for background, numbers and other views.
+- End with one short line that wraps up, no long goodbye.
+- About ${perStory} characters of spoken text per story.
+
+${STYLE.replace("8 to 16 turns.", "Turns of 1 to 4 sentences, alternating speakers.").replace("No greeting at the start and no goodbye at the end: this clip sits between other clips. The first line jumps straight into the news.", "")}
+
+Return JSON only:
+{"headline": "<short, concrete episode title in the output language, max 10 words>",
+ "turns": [{"speaker": "A", "text": "..."}, {"speaker": "B", "text": "..."}, ...]}`;
+  return { system, user: args.stories.join("\n\n---\n\n") };
+}

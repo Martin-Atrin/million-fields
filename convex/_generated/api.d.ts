@@ -10,6 +10,7 @@
 
 import type * as crons from "../crons.js";
 import type * as ingest from "../ingest.js";
+import type * as podcast from "../podcast.js";
 import type * as produce from "../produce.js";
 import type * as prompts from "../prompts.js";
 import type * as radio from "../radio.js";
@@ -24,6 +25,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   ingest: typeof ingest;
+  podcast: typeof podcast;
   produce: typeof produce;
   prompts: typeof prompts;
   radio: typeof radio;

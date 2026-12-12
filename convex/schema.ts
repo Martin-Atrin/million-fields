@@ -46,6 +46,11 @@ export default defineSchema({
     publishedAt: v.number(),
     text: v.string(),
     fetchedAt: v.number(),
+    // Exa enrichment: related coverage of the same event (other outlets).
+    related: v.optional(
+      v.array(v.object({ title: v.string(), source: v.string(), url: v.string(), text: v.string() })),
+    ),
+    enrichedAt: v.optional(v.number()),
   })
     .index("by_url", ["city", "url"])
     .index("by_title", ["city", "titleKey"])
@@ -76,6 +81,32 @@ export default defineSchema({
   })
     .index("by_story", ["storyId", "level", "language"])
     .index("by_channel", ["city", "language", "level", "status", "createdAt"]),
+
+  // One podcast episode for a channel: 3-4 enriched stories, voiced as a
+  // two-host conversation by ElevenLabs Studio (GenFM).
+  episodes: defineTable({
+    city,
+    language,
+    level,
+    topics: v.array(topic),
+    storyIds: v.array(v.id("stories")),
+    headlines: v.array(v.object({ title: v.string(), source: v.string(), tier })),
+    status: v.union(
+      v.literal("enriching"),
+      v.literal("producing"),
+      v.literal("ready"),
+      v.literal("failed"),
+    ),
+    title: v.optional(v.string()),
+    script: v.optional(v.string()),
+    chars: v.optional(v.number()),
+    projectId: v.optional(v.string()),
+    audioId: v.optional(v.id("_storage")),
+    durationSec: v.optional(v.number()),
+    polls: v.optional(v.number()),
+    error: v.optional(v.string()),
+    createdAt: v.number(),
+  }).index("by_channel", ["city", "language", "level", "status", "createdAt"]),
 
   // ElevenLabs character usage per month (YYYY-MM), for the budget guard.
   usage: defineTable({

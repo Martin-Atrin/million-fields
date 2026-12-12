@@ -18,9 +18,10 @@ export default function RadioApp() {
 type Item = {
   id: string;
   headline: string;
-  topic: string;
+  topic?: string;
   tier: "area" | "country" | "region" | "world";
   source: string;
+  stories?: { title: string; source: string; tier: Item["tier"] }[];
   url: string | null;
   durationSec: number;
 };
@@ -50,10 +51,10 @@ function Radio() {
   const idRef = useRef<string>("");
 
   const t = STRINGS[settings.language];
-  const playlist = useQuery(api.radio.playlist, settings);
+  const playlist = useQuery(api.radio.episodes, settings);
   const headlines = useQuery(api.radio.headlines, { city: settings.city, topics: settings.topics });
   const saveProfile = useMutation(api.radio.saveProfile);
-  const request = useMutation(api.radio.request);
+  const request = useMutation(api.podcast.requestEpisode);
 
   const items = (playlist?.items ?? []) as Item[];
   const itemsRef = useRef<Item[]>(items);
@@ -80,8 +81,8 @@ function Radio() {
   // Keep a little audio ahead of the listener (made on demand, budget-capped).
   const remaining = current ? items.length - items.findIndex((i) => i.id === current.id) - 1 : items.length;
   useEffect(() => {
-    if (playlist && playlist.pending === 0 && remaining < 2) void request(settings).catch(() => {});
-  }, [playlist?.pending, remaining, settings, request, playlist]);
+    if (status !== "idle" && playlist && playlist.pending === 0 && remaining < 1) void request(settings).catch(() => {});
+  }, [status, playlist?.pending, remaining, settings, request, playlist]);
 
   const start = useCallback((item: Item, offset = 0) => {
     const el = audio.current;
@@ -138,7 +139,10 @@ function Radio() {
 
   // Ticker text: the current story, or the latest headlines before play.
   const ticker = useMemo(() => {
-    if (current) return `${t.nowPlaying} · ${t.tiers[current.tier]} · ${current.headline} — ${current.source}`;
+    if (current) {
+      const stories = (current.stories ?? []).map((h) => `${t.tiers[h.tier]}: ${h.title}`).join("   •   ");
+      return `${t.nowPlaying} · ${current.headline}${stories ? `   •   ${stories}` : ""}`;
+    }
     if (headlines?.length) return headlines.map((h) => `${t.tiers[h.tier]}: ${h.title}`).join("   •   ");
     return null;
   }, [current, headlines, t]);

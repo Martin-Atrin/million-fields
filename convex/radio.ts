@@ -169,3 +169,37 @@ export const headlines = query({
     return out.slice(0, 12);
   },
 });
+
+/** The listener's playlist: ready podcast episodes of their channel, newest first. */
+export const episodes = query({
+  args: settings,
+  handler: async (ctx, args) => {
+    const rows = await ctx.db
+      .query("episodes")
+      .withIndex("by_channel", (q) =>
+        q.eq("city", args.city).eq("language", args.language).eq("level", args.level).eq("status", "ready"),
+      )
+      .order("desc")
+      .take(20);
+    const mine = rows.filter((e) => e.topics.some((t) => args.topics.includes(t)));
+    const items = await Promise.all(
+      mine.map(async (e) => ({
+        id: e._id,
+        headline: e.title ?? e.headlines[0]?.title ?? "",
+        stories: e.headlines,
+        tier: e.headlines[0]?.tier ?? ("area" as const),
+        source: e.headlines.map((h) => h.source).join(", "),
+        url: e.audioId ? await ctx.storage.getUrl(e.audioId) : null,
+        durationSec: e.durationSec ?? 0,
+      })),
+    );
+    const pending = await ctx.db
+      .query("episodes")
+      .withIndex("by_channel", (q) =>
+        q.eq("city", args.city).eq("language", args.language).eq("level", args.level),
+      )
+      .filter((q) => q.or(q.eq(q.field("status"), "enriching"), q.eq(q.field("status"), "producing")))
+      .collect();
+    return { items: items.filter((i) => i.url), pending: pending.length };
+  },
+});
