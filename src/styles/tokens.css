@@ -31,6 +31,7 @@
   --radius-lg: 24px;
   --control-height: 48px;
   --qr-size: 240px;
+  --qr-size-sm: 200px;
   --qr-frame: 12px;
   --radius-full: 999px;
   --orb-size: min(68vw, 288px);

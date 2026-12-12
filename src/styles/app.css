@@ -130,22 +130,23 @@ button { font: inherit; color: inherit; }
 .status-line { margin: 0; min-height: var(--space-6); font-size: var(--text-sm); color: var(--muted-foreground); text-align: center; }
 .status-line[data-tone="error"] { color: var(--destructive); }
 
-/* Demo QR (wide screens only: on a phone it would cover the orb) */
-.demo-qr { display: none; }
+/* Demo QR: in the page flow under the readout on phones and small windows; fixed bottom right on wide screens. */
+.demo-qr {
+  position: relative; z-index: 1; align-self: center; margin: 0 var(--space-5) max(var(--space-8), env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center;
+  border: var(--qr-frame) solid var(--demo-frame); border-radius: var(--radius-lg);
+  background: var(--demo-paper); color: var(--demo-frame); overflow: hidden; box-shadow: var(--shadow-modal);
+}
 @media (min-width: 1100px) and (min-height: 640px) {
-  .demo-qr {
-    position: fixed; right: var(--space-8); bottom: var(--space-8); z-index: 1;
-    display: flex; flex-direction: column; align-items: center;
-    border: var(--qr-frame) solid var(--demo-frame); border-radius: var(--radius-lg);
-    background: var(--demo-paper); color: var(--demo-frame); overflow: hidden; box-shadow: var(--shadow-modal);
-  }
+  .demo-qr { position: fixed; right: var(--space-8); bottom: var(--space-8); margin: 0; }
 }
 .demo-qr-head {
   align-self: stretch; margin: 0; padding: var(--space-1) var(--space-4) var(--space-3);
   background: var(--demo-frame); color: var(--demo-paper); text-align: center;
   font-family: var(--font-mono); font-size: var(--text-sm); font-weight: var(--weight-bold); letter-spacing: 0.14em;
 }
-.demo-qr-code { display: block; width: var(--qr-size); height: var(--qr-size); margin: var(--space-3) var(--space-3) 0; }
+.demo-qr-code { display: block; width: var(--qr-size-sm); height: var(--qr-size-sm); margin: var(--space-3) var(--space-3) 0; }
+@media (min-width: 1100px) and (min-height: 640px) { .demo-qr-code { width: var(--qr-size); height: var(--qr-size); } }
 .demo-qr-url { margin: 0; padding: var(--space-1) var(--space-3) var(--space-3); font-family: var(--font-mono); font-size: var(--text-xs); }
 
 /* Settings modal (native <dialog>: focus stays inside, Escape is handled in JS) */
@@ -196,6 +197,8 @@ button { font: inherit; color: inherit; }
 .button-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 
 @media (max-width: 480px) {
+  .center { gap: var(--space-6); padding-bottom: var(--space-5); }
+  .demo-qr { margin-bottom: max(var(--space-5), env(safe-area-inset-bottom)); }
   .modal-head { padding: var(--space-5) var(--space-5) var(--space-2); }
   .modal-body { padding: var(--space-4) var(--space-5) var(--space-5); gap: var(--space-5); }
   .modal-foot { padding: var(--space-4) var(--space-5) var(--space-5); }
