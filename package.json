@@ -1,0 +1,25 @@
+{
+  "name": "hackgrok",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "convex": "convex dev",
+    "typecheck": "tsc --noEmit -p convex"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.10",
+    "astro": "7.5.1",
+    "convex": "1.51.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3"
+  }
+}
