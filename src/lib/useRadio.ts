@@ -73,6 +73,7 @@ export function useRadio() {
   useEffect(() => {
     if (!firstVisit) storeSettings(settings);
     document.documentElement.lang = settings.language;
+    document.title = `${STRINGS[settings.language].brand} · ${STRINGS[settings.language].tagline(STRINGS[settings.language].cities[settings.city])}`;
     if (idRef.current) void saveProfile({ deviceId: idRef.current, ...settings }).catch(() => {});
   }, [settings, saveProfile, firstVisit]);
 

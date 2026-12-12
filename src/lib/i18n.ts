@@ -1,6 +1,7 @@
 import type { City, Language, Level, Topic } from "./profile";
 
 type Strings = {
+  brand: string;
   tagline: (city: string) => string;
   play: string;
   pause: string;
@@ -30,6 +31,7 @@ type Strings = {
 
 export const STRINGS: Record<Language, Strings> = {
   en: {
+    brand: "Million Fields",
     tagline: (c) => `News radio for ${c}`,
     play: "Play",
     pause: "Pause",
@@ -57,6 +59,7 @@ export const STRINGS: Record<Language, Strings> = {
     tiers: { area: "Local", country: "Thailand", region: "Southeast Asia", world: "World" },
   },
   th: {
+    brand: "ล้านนา",
     tagline: (c) => `วิทยุข่าวสำหรับ${c}`,
     play: "เล่น",
     pause: "หยุด",
