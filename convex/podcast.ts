@@ -176,7 +176,9 @@ export const produce = internalAction({
         language: episode.language,
         stories: stories.map(storySource),
       });
-      const { title, turns } = await grokDialogue(system, user);
+      const draft = await grokDialogue(system, user);
+      const title = draft.title;
+      const turns = episode.language === "th" ? fixThaiParticles(draft.turns) : draft.turns;
       const chars = turns.reduce((n, t) => n + t.text.length, 0);
       const ok = await ctx.runMutation(internal.produce.reserveChars, { chars });
       if (!ok) throw new Error("Monthly ElevenLabs character budget reached");
@@ -383,3 +385,21 @@ export const retire = internalMutation({
     return { retired: n };
   },
 });
+
+/**
+ * Thai polite particles must match the speaker's gender: host A (Jess) is a
+ * woman (ค่ะ / คะ), host B (Chris) is a man (ครับ). Grok mixes them up now and
+ * then, and Thai listeners hear it at once, so fix it deterministically.
+ */
+export function fixThaiParticles(turns: Turn[]): Turn[] {
+  return turns.map((t) => {
+    let text = t.text;
+    if (t.speaker === "B") {
+      text = text.replace(/ค่ะ|คะ(?![ก-ฮ])/g, "ครับ");
+    } else {
+      // Female: คะ in questions, ค่ะ otherwise.
+      text = text.replace(/ครับ(\s*[?？])/g, "คะ$1").replace(/ครับ/g, "ค่ะ");
+    }
+    return { ...t, text };
+  });
+}
