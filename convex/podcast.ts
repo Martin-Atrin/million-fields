@@ -305,15 +305,18 @@ export const fill = internalMutation({
       v.object({ city, language, level, episodes: v.number(), stories: v.optional(v.number()) }),
     ),
     staggerMs: v.optional(v.number()),
+    // Remake mode: count (and avoid stories of) only episodes made at or after
+    // `since`, so new episodes can replace old ones on the same stories.
+    since: v.optional(v.number()),
   },
-  handler: async (ctx, { plan, staggerMs = 30_000 }) => {
+  handler: async (ctx, { plan, staggerMs = 30_000, since = 0 }) => {
     let queued = 0;
     for (const ch of plan) {
       const rows = await ctx.db
         .query("episodes")
         .withIndex("by_channel", (q) => q.eq("city", ch.city).eq("language", ch.language).eq("level", ch.level))
         .collect();
-      const live = rows.filter((e) => e.status !== "failed");
+      const live = rows.filter((e) => e.status !== "failed" && e.createdAt >= since);
       const used = new Set(live.flatMap((e) => e.storyIds));
       for (let n = live.length; n < ch.episodes; n++) {
         const want = ch.stories ?? STORIES_PER_EPISODE;
@@ -348,5 +351,20 @@ export const fill = internalMutation({
       }
     }
     return { queued };
+  },
+});
+
+/** Take episodes of a channel made before `before` off the air (status failed). */
+export const retire = internalMutation({
+  args: { city, language, before: v.number() },
+  handler: async (ctx, { city, language, before }) => {
+    const rows = await ctx.db.query("episodes").collect();
+    let n = 0;
+    for (const e of rows) {
+      if (e.city !== city || e.language !== language || e.createdAt >= before || e.status === "failed") continue;
+      await ctx.db.patch(e._id, { status: "failed", error: "retired (remade)" });
+      n++;
+    }
+    return { retired: n };
   },
 });
