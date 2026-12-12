@@ -395,7 +395,7 @@ export function fixThaiParticles(turns: Turn[]): Turn[] {
   return turns.map((t) => {
     let text = t.text;
     if (t.speaker === "B") {
-      text = text.replace(/ค่ะ|คะ(?![ก-ฮ])/g, "ครับ");
+      text = text.replace(/ค่ะ|คะ(?![\u0E00-\u0E7F])/g, "ครับ");
     } else {
       // Female: คะ in questions, ค่ะ otherwise.
       text = text.replace(/ครับ(\s*[?？])/g, "คะ$1").replace(/ครับ/g, "ค่ะ");
