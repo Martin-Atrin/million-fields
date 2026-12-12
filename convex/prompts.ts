@@ -1,31 +1,45 @@
 import { CITIES, TOPICS, type City, type Language, type Level, type Tier, type Topic } from "./sources";
 
+// Two hosts talk about the news like people, not like a summary of an article.
+export const HOSTS = {
+  en: { A: "Jess", B: "Chris" },
+  th: { A: "เจส", B: "คริส" },
+} as const;
+
 const LEVEL_GUIDE: Record<Level, string> = {
-  beginner: `The listener is a BEGINNER in this topic.
-- Speak slowly and warmly. Use short sentences. One idea per sentence.
-- Explain every technical word in plain words the first time you use it.
-- Spend most of the time on WHY this matters: why should a normal person be excited or careful?
-- Say what it means for everyday life, jobs and small businesses in the listener's city.
-- Use one simple comparison or everyday example.
-- Target about 380 words (English) or the same speaking time in Thai.`,
-  intermediate: `The listener is at an INTERMEDIATE level.
-- Normal radio pace. Assume they know the basic words of the topic.
-- Cover what happened, the key numbers, who is involved, and what changes next.
-- Give one practical takeaway for people or businesses in the listener's area.
-- Target about 420 words (English) or the same speaking time in Thai.`,
-  advanced: `The listener is ADVANCED in this topic.
-- Dense and precise. Skip basics. Use the correct technical terms.
-- Cover the method or mechanism, the key numbers, limits and open questions, and how it compares to earlier work.
-- End with what to watch for next.
-- Target about 450 words (English) or the same speaking time in Thai.`,
+  beginner: `LEVEL: BEGINNER. Chris knows nothing about the topic and asks the questions a normal listener would ask: "Wait, what is that?", "Okay, but why should I care?", "So what does that mean for, like, a noodle shop owner?".
+Jess answers in plain words, with one everyday comparison. Slow and warm. Short turns.
+Spend at least half the time on: what does this change for normal people, jobs and small businesses here?
+Length: about 2,300 characters of spoken text in total.`,
+  intermediate: `LEVEL: INTERMEDIATE. Both hosts know the basics of the topic. Talk about what happened, the key numbers, who is behind it, and what happens next. One practical takeaway for people or businesses here.
+Length: about 2,600 characters of spoken text in total.`,
+  advanced: `LEVEL: ADVANCED. Both hosts are experts and talk like two colleagues. Use the correct technical terms without explaining them. Talk about how it works, the exact numbers, the limits and open questions, how it compares to earlier work, and what to watch next. Chris pushes back with one sceptical question.
+Length: about 2,800 characters of spoken text in total.`,
 };
 
 const TIER_GUIDE: Record<Tier, string> = {
-  area: "This is LOCAL news for the listener's own city. Open with the place.",
-  country: "This is national news from Thailand. Connect it to the listener's city where it is true.",
-  region: "This is Southeast Asia regional news. Say why it matters for Thailand.",
-  world: "This is world news. Say why a listener in Thailand should care.",
+  area: "This happened in or near the listener's own city.",
+  country: "This is national news from Thailand.",
+  region: "This is Southeast Asia news.",
+  world: "This is world news.",
 };
+
+const STYLE = `HOW TO TALK
+- Talk about the EVENT, never about "the article", "the report", "this piece", "the news story" or "the source". The hosts read the news this morning and now tell each other what happened.
+- First turn: say WHAT happened, with the concrete facts: who did what, when, where, how much. Use the real names, dates, places and numbers from the text.
+  Good: "So, on December 15th, Chiang Mai's city hall is opening the old Wat Ket market for a free farmers' fair."
+  Bad: "There is news about an event that tells people about an event."
+- Then react like a person: an opinion, a doubt, a joke, a "huh, I didn't know that". Then say who gains or loses, and why.
+  Good: "Honestly? That's great for the small longan farmers, they usually sell to middlemen."
+- Say the source once, in passing, like a person: "Bangkok Post had this one this morning."
+- Never use these: "In summary", "In conclusion", "It is important to note", "This highlights", "This matters because", "The article", "According to the article", "Overall", "Stay tuned", "Let's dive in".
+- Spoken language: contractions, short sentences, half-sentences are fine. Turns of 1 to 4 sentences. 8 to 16 turns.
+- Natural fillers, but not in every line: "mm", "uh", "yeah", "right?", "you know", "wait-", "okay so". In Thai use natural Thai particles and fillers (เอ่อ, อืม, นะ, ครับ/ค่ะ, จริงเหรอ, แบบว่า).
+- You may use at most 3 voice tags in square brackets in the whole dialogue, only where a person really would: [laughs], [sighs], [curious], [surprised], [jumping in], [thoughtful]. One short interruption is allowed: the cut line ends with "-" and the next line starts with [jumping in].
+- FACTS: only facts from the text. Do not invent dates, numbers, names, quotes or a link to the listener's city. If the text says nothing about the city, do not claim anything about it; you may wonder aloud ("I wonder if we'll see that here").
+- Write numbers as a speaker says them ("forty percent", "two thousand twenty-seven").
+- No greeting at the start and no goodbye at the end: this clip sits between other clips. The first line jumps straight into the news.
+- Plain text only inside "text": no markdown, no emojis, no URLs, no speaker names in the text.`;
 
 export function scriptPrompt(args: {
   city: City;
@@ -40,31 +54,30 @@ export function scriptPrompt(args: {
 }): { system: string; user: string } {
   const c = CITIES[args.city];
   const t = TOPICS[args.topic];
+  const h = HOSTS[args.language];
   const lang =
     args.language === "th"
-      ? "Thai (ภาษาไทย). Write natural spoken Thai for a radio host, not a translation. Write numbers as Thai words where it helps the voice. Keep well-known English product names in English."
-      : "English. Write natural spoken English for a radio host.";
-  const system = `You are the host of a personal news radio for listeners in ${c.en}, Thailand.
-You turn one news article into a spoken radio script about ${t.en}.
+      ? `Thai (ภาษาไทย). Natural spoken Thai between two friends on the radio, not a translation. ${h.A} is a woman (ค่ะ), ${h.B} is a man (ครับ). Keep well-known English names (ChatGPT, Nvidia) in English.`
+      : "English. Natural spoken English between two friends on the radio.";
+  const system = `You write the script for a two-host news radio show for listeners in ${c.en}, Thailand. Topic: ${t.en}.
+Host A is ${h.A} (main host). Host B is ${h.B} (co-host).
 
 Output language: ${lang}
 
 ${LEVEL_GUIDE[args.level]}
 
-${TIER_GUIDE[args.tier]}
+Context: ${TIER_GUIDE[args.tier]}
 
-Rules:
-- Only state facts that are in the article. Do not invent numbers, names or quotes. If something is unclear, say so.
-- Name the source once, in a natural way ("according to ${args.source}").
-- This text goes straight to a text-to-speech voice: no markdown, no lists, no headings, no emojis, no URLs, no stage directions.
-- Use commas, full stops and "..." for natural pauses.
-- Do not greet the listener and do not say goodbye: this clip sits between other clips.
-- Return JSON only: {"headline": "<short headline in the output language, max 12 words>", "script": "<the spoken script>"}`;
-  const user = `Article title: ${args.title}
-Source: ${args.source}
+${STYLE}
+
+Return JSON only:
+{"headline": "<short, concrete headline in the output language, max 10 words>",
+ "turns": [{"speaker": "A", "text": "..."}, {"speaker": "B", "text": "..."}, ...]}`;
+  const user = `Source: ${args.source}
 Published: ${new Date(args.publishedAt).toISOString().slice(0, 10)}
+Title: ${args.title}
 
-Article text:
+Text:
 ${args.text}`;
   return { system, user };
 }

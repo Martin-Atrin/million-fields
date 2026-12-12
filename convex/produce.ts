@@ -183,3 +183,18 @@ export const ttsSmoke = internalAction({
     return { bytes: audio.byteLength, seconds: Math.round((audio.byteLength * 8) / 64000), url: await ctx.storage.getUrl(id) };
   },
 });
+
+/** List the xAI models this key can use (to pick XAI_MODEL). */
+export const xaiModels = internalAction({
+  args: {},
+  handler: async () => {
+    const res = await fetch("https://api.x.ai/v1/language-models", {
+      headers: { authorization: `Bearer ${process.env.XAI_API_KEY}` },
+    });
+    if (!res.ok) throw new Error(`xAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    const data = (await res.json()) as { models: { id: string; aliases?: string[]; created?: number; input_modalities?: string[] }[] };
+    return data.models
+      .sort((a, b) => (b.created ?? 0) - (a.created ?? 0))
+      .map((m) => `${m.id}  ${new Date((m.created ?? 0) * 1000).toISOString().slice(0, 10)}  ${(m.aliases ?? []).join(",")}`);
+  },
+});
