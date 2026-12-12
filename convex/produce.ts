@@ -172,7 +172,7 @@ export async function elevenDialogue(turns: Turn[], language: "en" | "th"): Prom
   const model = process.env.ELEVENLABS_DIALOGUE_MODEL ?? "eleven_v4";
   const parts: Uint8Array[] = [];
   for (const chunk of chunkTurns(turns)) {
-    const res = await fetch(
+    let res = await fetch(
       "https://api.elevenlabs.io/v1/text-to-dialogue?output_format=mp3_44100_64",
       {
         method: "POST",
@@ -184,6 +184,21 @@ export async function elevenDialogue(turns: Turn[], language: "en" | "th"): Prom
         }),
       },
     );
+    for (let attempt = 1; attempt <= 4 && (res.status === 429 || res.status >= 500); attempt++) {
+      await new Promise((r) => setTimeout(r, attempt * 8000));
+      res = await fetch(
+      "https://api.elevenlabs.io/v1/text-to-dialogue?output_format=mp3_44100_64",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "xi-api-key": key },
+        body: JSON.stringify({
+          inputs: chunk.map((t) => ({ text: t.text, voice_id: t.speaker === "B" ? voiceB : voiceA })),
+          model_id: model,
+          language_code: language,
+        }),
+      },
+    );
+    }
     if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${(await res.text()).slice(0, 300)}`);
     const buf = new Uint8Array(await res.arrayBuffer());
     parts.push(parts.length === 0 ? buf : stripId3(buf));

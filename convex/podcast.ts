@@ -293,3 +293,60 @@ export const warm = internalMutation({
     return { queued };
   },
 });
+
+/**
+ * Fill stations for the demo: for each channel, queue episodes until it has
+ * `episodes` non-failed episodes. Staggered so xAI and ElevenLabs are not hit
+ * all at once.
+ */
+export const fill = internalMutation({
+  args: {
+    plan: v.array(
+      v.object({ city, language, level, episodes: v.number(), stories: v.optional(v.number()) }),
+    ),
+    staggerMs: v.optional(v.number()),
+  },
+  handler: async (ctx, { plan, staggerMs = 30_000 }) => {
+    let queued = 0;
+    for (const ch of plan) {
+      const rows = await ctx.db
+        .query("episodes")
+        .withIndex("by_channel", (q) => q.eq("city", ch.city).eq("language", ch.language).eq("level", ch.level))
+        .collect();
+      const live = rows.filter((e) => e.status !== "failed");
+      const used = new Set(live.flatMap((e) => e.storyIds));
+      for (let n = live.length; n < ch.episodes; n++) {
+        const want = ch.stories ?? STORIES_PER_EPISODE;
+        const picked: Doc<"stories">[] = [];
+        for (const tier of ["area", "country", "region", "world"] as const) {
+          for (const t of ["ai", "agriculture", "science"] as const) {
+            if (picked.length >= want) break;
+            const s = (
+              await ctx.db
+                .query("stories")
+                .withIndex("by_feed", (q) => q.eq("city", ch.city).eq("topic", t).eq("tier", tier))
+                .order("desc")
+                .take(10)
+            ).find((x) => !used.has(x._id) && !picked.some((p) => p._id === x._id));
+            if (s) picked.push(s);
+          }
+        }
+        if (!picked.length) break;
+        picked.forEach((p) => used.add(p._id));
+        const episodeId = await ctx.db.insert("episodes", {
+          city: ch.city,
+          language: ch.language,
+          level: ch.level,
+          topics: ["ai", "agriculture", "science"],
+          storyIds: picked.map((s) => s._id),
+          headlines: picked.map((s) => ({ title: s.title, source: s.source, tier: s.tier })),
+          status: "enriching",
+          createdAt: Date.now(),
+        });
+        await ctx.scheduler.runAfter(queued * staggerMs, internal.podcast.produce, { episodeId });
+        queued++;
+      }
+    }
+    return { queued };
+  },
+});
