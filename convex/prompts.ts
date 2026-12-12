@@ -7,9 +7,9 @@ export const HOSTS = {
 } as const;
 
 const LEVEL_GUIDE: Record<Level, string> = {
-  beginner: `LEVEL: BEGINNER. Chris knows nothing about the topic and asks the questions a normal listener would ask: "Wait, what is that?", "Okay, but why should I care?", "So what does that mean for, like, a noodle shop owner?".
-Jess answers in plain words, with one everyday comparison. Slow and warm. Short turns.
-Spend at least half the time on: what does this change for normal people, jobs and small businesses here?
+  beginner: `LEVEL: BEGINNER. Chris knows little about the topic and asks the short, honest questions a normal listener would ask about THIS story (what is that, why does it matter, who does it affect).
+Jess answers in plain words, with one everyday comparison that fits this story.
+Spend real time on what this changes for normal people, jobs and businesses, but only where the facts support it; say so when it is unclear.
 Length: about 2,300 characters of spoken text in total.`,
   intermediate: `LEVEL: INTERMEDIATE. Both hosts know the basics of the topic. Talk about what happened, the key numbers, who is behind it, and what happens next. One practical takeaway for people or businesses here.
 Length: about 2,600 characters of spoken text in total.`,
@@ -30,9 +30,10 @@ const STYLE = `HOW TO TALK
   Good: "So, on December 15th, Chiang Mai's city hall is opening the old Wat Ket market for a free farmers' fair."
   Bad: "There is news about an event that tells people about an event."
 - Then react like a person: an opinion, a doubt, a joke, a "huh, I didn't know that". Then say who gains or loses, and why.
-  Good: "Honestly? That's great for the small longan farmers, they usually sell to middlemen."
 - Say the source once, in passing, like a person: "Bangkok Post had this one this morning."
 - Never use these: "In summary", "In conclusion", "It is important to note", "This highlights", "This matters because", "The article", "According to the article", "Overall", "Stay tuned", "Let's dive in".
+- Never reuse the example sentences from these instructions; write fresh lines for this story. Do not repeat the same idea or comparison twice.
+- Speakers alternate: never two turns in a row by the same host.
 - Spoken language: contractions, short sentences, half-sentences are fine. Turns of 1 to 4 sentences. 8 to 16 turns.
 - Natural fillers, but not in every line: "mm", "uh", "yeah", "right?", "you know", "wait-", "okay so". In Thai use natural Thai particles and fillers (เอ่อ, อืม, นะ, ครับ/ค่ะ, จริงเหรอ, แบบว่า).
 - You may use at most 3 voice tags in square brackets in the whole dialogue, only where a person really would: [laughs], [sighs], [curious], [surprised], [jumping in], [thoughtful]. One short interruption is allowed: the cut line ends with "-" and the next line starts with [jumping in].

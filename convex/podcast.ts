@@ -242,3 +242,54 @@ async function grokDialogue(system: string, user: string): Promise<{ title: stri
   if (turns.length < 4) throw new Error("Grok returned too few turns");
   return { title: (json.headline ?? "").trim(), turns };
 }
+
+// Demo channels kept warm so Play starts at once (budget D-1: ~7k chars each).
+const WARM_CHANNELS = [
+  { city: "chiang-mai", language: "en", level: "beginner" },
+  { city: "chiang-mai", language: "en", level: "advanced" },
+  { city: "chiang-mai", language: "th", level: "beginner" },
+  { city: "bangkok", language: "en", level: "beginner" },
+] as const;
+
+/** Make sure each demo channel has at least `min` ready or pending episodes. */
+export const warm = internalMutation({
+  args: { min: v.optional(v.number()) },
+  handler: async (ctx, { min = 1 }) => {
+    let queued = 0;
+    for (const ch of WARM_CHANNELS) {
+      const rows = await ctx.db
+        .query("episodes")
+        .withIndex("by_channel", (q) => q.eq("city", ch.city).eq("language", ch.language).eq("level", ch.level))
+        .collect();
+      const live = rows.filter((e) => e.status !== "failed");
+      if (live.length >= min || live.some((e) => e.status === "enriching" || e.status === "producing")) continue;
+      const used = new Set(live.flatMap((e) => e.storyIds));
+      const picked: Doc<"stories">[] = [];
+      for (const tier of ["area", "country", "region", "world"] as const) {
+        for (const t of ["ai", "agriculture", "science"] as const) {
+          if (picked.length >= STORIES_PER_EPISODE) break;
+          const s = (
+            await ctx.db
+              .query("stories")
+              .withIndex("by_feed", (q) => q.eq("city", ch.city).eq("topic", t).eq("tier", tier))
+              .order("desc")
+              .take(8)
+          ).find((x) => !used.has(x._id) && !picked.some((p) => p._id === x._id));
+          if (s) picked.push(s);
+        }
+      }
+      if (!picked.length) continue;
+      const episodeId = await ctx.db.insert("episodes", {
+        ...ch,
+        topics: ["ai", "agriculture", "science"],
+        storyIds: picked.map((s) => s._id),
+        headlines: picked.map((s) => ({ title: s.title, source: s.source, tier: s.tier })),
+        status: "enriching",
+        createdAt: Date.now(),
+      });
+      await ctx.scheduler.runAfter(queued * 5000, internal.podcast.produce, { episodeId });
+      queued++;
+    }
+    return { queued };
+  },
+});

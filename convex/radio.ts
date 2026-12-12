@@ -203,3 +203,60 @@ export const episodes = query({
     return { items: items.filter((i) => i.url), pending: pending.length };
   },
 });
+
+// ---------- Web radio: Convex routes listeners to a station schedule ----------
+// Audio files live in Convex storage. A station = one channel (city x language
+// x level). Its schedule is the loop of its ready episodes on a shared clock,
+// so all listeners of a station hear the same thing at the same moment. The
+// client only plays the routed file at the routed offset.
+
+const STATION_EPOCH = Date.UTC(2026, 11, 12); // shared clock origin
+
+type Channel = { city: "chiang-mai" | "bangkok"; language: "en" | "th"; level: "beginner" | "intermediate" | "advanced" };
+
+function fallbacks(c: Channel): Channel[] {
+  const otherCity = c.city === "chiang-mai" ? "bangkok" : "chiang-mai";
+  const levels = ["beginner", "intermediate", "advanced"] as const;
+  const out: Channel[] = [c];
+  for (const l of levels) if (l !== c.level) out.push({ ...c, level: l });
+  out.push({ ...c, city: otherCity });
+  for (const l of levels) if (l !== c.level) out.push({ ...c, city: otherCity, level: l });
+  return out;
+}
+
+export const station = query({
+  args: settings,
+  handler: async (ctx, args) => {
+    for (const ch of fallbacks(args)) {
+      const rows = await ctx.db
+        .query("episodes")
+        .withIndex("by_channel", (q) =>
+          q.eq("city", ch.city).eq("language", ch.language).eq("level", ch.level).eq("status", "ready"),
+        )
+        .order("asc")
+        .take(24);
+      const matching = rows.filter((e) => e.topics.some((t) => args.topics.includes(t)));
+      const list = matching.length ? matching : rows;
+      if (!list.length) continue;
+      const items = await Promise.all(
+        list.map(async (e) => ({
+          id: e._id,
+          headline: e.title ?? e.headlines[0]?.title ?? "",
+          stories: e.headlines,
+          tier: e.headlines[0]?.tier ?? ("area" as const),
+          source: e.headlines.map((h) => h.source).join(", "),
+          url: e.audioId ? await ctx.storage.getUrl(e.audioId) : null,
+          durationSec: e.durationSec ?? 0,
+        })),
+      );
+      return {
+        epoch: STATION_EPOCH,
+        routed: ch, // the station actually playing (may differ from the request)
+        exact: ch.city === args.city && ch.level === args.level,
+        items: items.filter((i) => i.url && i.durationSec > 0),
+        pending: 0,
+      };
+    }
+    return { epoch: STATION_EPOCH, routed: null, exact: false, items: [], pending: 0 };
+  },
+});

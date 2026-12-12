@@ -44,7 +44,7 @@ export function useRadio() {
   const idRef = useRef<string>("");
 
   const t = STRINGS[settings.language];
-  const playlist = useQuery(api.radio.episodes, settings);
+  const playlist = useQuery(api.radio.station, settings);
   const headlines = useQuery(api.radio.headlines, { city: settings.city, topics: settings.topics });
   const saveProfile = useMutation(api.radio.saveProfile);
   const request = useMutation(api.podcast.requestEpisode);
