@@ -2,17 +2,20 @@
    Parchment (light, default) and Celadon (dark, follows the system setting). */
 :root {
   color-scheme: light dark;
-  --background: #fefae0;          /* Cornsilk / Parchment */
-  --foreground: #283618;          /* Ink */
-  --card: #fffcec;
-  --muted: #f2ead0;
-  --muted-foreground: #5b6634;
-  --border: #ddd3ab;
-  --primary: #283618;             /* Ink */
-  --primary-foreground: #fefae0;
-  --accent: #606c38;              /* Moss */
+  /* Stitch WS3 spec §2.2, Parchment ("Olive Garden Feast") */
+  --background: #fefae0;          /* mf-canvas */
+  --foreground: #283618;          /* mf-ink */
+  --card: #fffdf2;                /* mf-surface */
+  --muted: #f6e4c0;               /* mf-highlight */
+  --muted-foreground: #4f5a42;    /* mf-ink-muted */
+  --border: #7a8466;              /* mf-border-ui */
+  --hairline: #28361824;          /* mf-hairline */
+  --primary: #606c38;             /* mf-action */
+  --primary-hover: #4e5a2c;       /* mf-action-hover */
+  --primary-foreground: #fefae0;  /* mf-on-action */
+  --accent: #bc6c25;              /* mf-copper: icons and large text only */
   --destructive: #a4161a;
-  --ring: #bc6c25;                /* Copper */
+  --ring: #283618;                /* mf-focus */
 
   --space-1: 4px;
   --space-2: 8px;
@@ -36,6 +39,7 @@
   --content-width: 560px;
 
   --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Noto Serif Thai", "Sukhumvit Set", "Thonburi", serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Thai", monospace;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Sukhumvit Set", "Thonburi", "Leelawadee UI", "Noto Sans Thai", "Noto Sans", sans-serif;
   --text-xs: 12px;
   --text-sm: 14px;
@@ -74,25 +78,28 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #2f3e46;        /* Celadon canvas */
-    --foreground: #fefae0;
-    --card: #354f52;
-    --muted: #3d585b;
-    --muted-foreground: #cad2c5;
-    --border: #52796f;
-    --primary: #84a98c;
-    --primary-foreground: #1f2a30;
-    --accent: #84a98c;
+    /* Stitch WS3 spec §2.2, Celadon ("Earthy Green") */
+    --background: #2f3e46;        /* mf-canvas */
+    --foreground: #cad2c5;        /* mf-ink */
+    --card: #354f52;              /* mf-surface */
+    --muted: #415b5b;             /* mf-highlight */
+    --muted-foreground: #b6bfb4;  /* mf-ink-muted */
+    --border: #8ca8a2;            /* mf-border-ui */
+    --hairline: #cad2c529;        /* mf-hairline */
+    --primary: #52796f;           /* mf-action */
+    --primary-hover: #46685f;     /* mf-action-hover */
+    --primary-foreground: #ffffff;/* mf-on-action */
+    --accent: #dda15e;            /* mf-copper (= caramel) */
     --destructive: #f08a7e;
-    --ring: #dda15e;
-    --wash-1: #84a98c40;
-    --wash-2: #dda15e33;
-    --orb-1: #84a98c;
+    --ring: #cad2c5;              /* mf-focus */
+    --wash-1: #a9c3ae33;
+    --wash-2: #dda15e2e;
+    --orb-1: #a9c3ae;
     --orb-2: #52796f;
     --orb-3: #dda15e;
     --scrim: #121a1eb3;
     --surface-glass: #354f52b3;
     --shadow-modal: 0 24px 64px #0d1418a6;
-    --shadow-glow: 0 8px 32px #84a98c33;
+    --shadow-glow: 0 8px 32px #52796f33;
   }
 }
