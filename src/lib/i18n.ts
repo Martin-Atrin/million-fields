@@ -15,7 +15,7 @@ type Strings = {
   offline: string;
   audioError: string;
   nowPlaying: string;
-  upNext: (n: number) => string;
+  onAir: (city: string, level: string) => string;
   setupTitle: string;
   setupBody: string;
   start: string;
@@ -39,12 +39,12 @@ export const STRINGS: Record<Language, Strings> = {
     language: "Language",
     level: "Level",
     topics: "Topics",
-    preparing: "Preparing your first episode. This takes about two minutes.",
+    preparing: "Tuning in to your station…",
     noNews: "No news collected yet for this city. Try again soon.",
     offline: "Cannot reach the station. Check your connection.",
     audioError: "This clip did not play. Skipping to the next one.",
     nowPlaying: "Now playing",
-    upNext: (n) => (n === 1 ? "1 episode ready" : `${n} episodes ready`),
+    onAir: (c, l) => `On air · ${c} · ${l}`,
     setupTitle: "Set up your radio",
     setupBody: "Choose your language, city, level and topics. You can change them later with the settings button.",
     start: "Start listening",
@@ -66,12 +66,12 @@ export const STRINGS: Record<Language, Strings> = {
     language: "ภาษา",
     level: "ระดับ",
     topics: "หัวข้อ",
-    preparing: "กำลังเตรียมตอนแรกของคุณ ใช้เวลาประมาณสองนาที",
+    preparing: "กำลังจูนสถานีของคุณ…",
     noNews: "ยังไม่มีข่าวสำหรับเมืองนี้ ลองใหม่อีกครั้งเร็วๆ นี้",
     offline: "เชื่อมต่อสถานีไม่ได้ ตรวจสอบการเชื่อมต่อของคุณ",
     audioError: "คลิปนี้เล่นไม่ได้ กำลังข้ามไปคลิปถัดไป",
     nowPlaying: "กำลังเล่น",
-    upNext: (n) => `พร้อมแล้ว ${n} ตอน`,
+    onAir: (c, l) => `กำลังออกอากาศ · ${c} · ${l}`,
     setupTitle: "ตั้งค่าวิทยุของคุณ",
     setupBody: "เลือกภาษา เมือง ระดับ และหัวข้อที่สนใจ เปลี่ยนได้ภายหลังที่ปุ่มตั้งค่า",
     start: "เริ่มฟัง",

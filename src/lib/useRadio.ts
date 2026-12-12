@@ -59,11 +59,16 @@ export function useRadio() {
   }, []);
 
   const setSettings = useCallback((s: Settings) => setSettingsState(s), []);
-  /** Save the first-visit setup and close the forced modal. */
+  // Set by "Start listening": play as soon as the routed station is known
+  // (still inside the click's user-activation window, so autoplay is allowed).
+  const playOnReady = useRef(false);
+
+  /** Save the first-visit setup, close the forced modal and start the radio. */
   const confirmSettings = useCallback((s: Settings) => {
     setSettingsState(s);
     storeSettings(s);
     setFirstVisit(false);
+    playOnReady.current = true;
   }, []);
 
   useEffect(() => {
@@ -108,11 +113,17 @@ export function useRadio() {
   }, [settings.city, settings.language, settings.level, settings.topics.join(",")]);
 
   useEffect(() => {
+    if (playOnReady.current && items.length) {
+      playOnReady.current = false;
+      const { index, offset } = livePosition(items);
+      start(items[index], offset);
+      return;
+    }
     if (status === "waiting" && items.length) {
       const { index, offset } = livePosition(items);
       start(items[index], offset);
     }
-  }, [status, items, start]);
+  }, [status, items, start, settings, firstVisit]);
 
   /** The one primary action: play / pause. */
   const toggle = useCallback(() => {
@@ -151,7 +162,8 @@ export function useRadio() {
   else if (slow) line = { text: t.offline, tone: "error" };
   else if (status === "waiting" && playlist && !items.length)
     line = { text: headlines?.length || playlist.pending ? t.preparing : t.noNews, tone: "info" };
-  else if (items.length) line = { text: t.upNext(items.length), tone: "info" };
+  else if (status === "playing" || status === "loading")
+    line = { text: t.onAir(t.cities[settings.city], t.levels[settings.level]), tone: "info" };
 
   /** Spread on the one <audio> element the UI renders. */
   const audioProps = {
