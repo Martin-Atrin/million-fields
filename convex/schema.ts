@@ -47,7 +47,7 @@ export default defineSchema({
     text: v.string(),
     fetchedAt: v.number(),
   })
-    .index("by_url", ["url"])
+    .index("by_url", ["city", "url"])
     .index("by_title", ["city", "titleKey"])
     .index("by_feed", ["city", "topic", "tier", "publishedAt"]),
 

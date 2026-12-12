@@ -107,7 +107,7 @@ export const store = internalMutation({
     for (const item of args.items) {
       const byUrl = await ctx.db
         .query("stories")
-        .withIndex("by_url", (q) => q.eq("url", item.url))
+        .withIndex("by_url", (q) => q.eq("city", args.city).eq("url", item.url))
         .first();
       if (byUrl) continue;
       const key = titleKey(item.title);
